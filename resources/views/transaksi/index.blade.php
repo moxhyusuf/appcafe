@@ -19,7 +19,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="card-title fw-semibold mb-0">Riwayat Kasir Transaksi</h5>
-                    @if (in_array(auth()->user()->role, ['kasir', 'admin']))
+                    @if (in_array(auth()->user()->role, ['kasir']))
                         <a href="{{ route('transaksi.create') }}" class="btn btn-primary">
                             <i class="ti ti-plus"></i> Tambah Transaksi
                         </a>
