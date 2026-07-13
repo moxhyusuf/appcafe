@@ -66,7 +66,7 @@
                                                 </a>
                                             @endif
 
-                                            @if (auth()->user()->role == 'admin')
+                                            @if (auth()->user()->role == 'admin' || auth()->user()->role == 'kasir')
                                                 <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="{{ $trx->id }}" title="Hapus">
                                                     <i class="ti ti-trash"></i>
                                                 </button>

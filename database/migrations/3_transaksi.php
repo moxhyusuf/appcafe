@@ -15,6 +15,7 @@ return new class extends Migration
             $table->enum('status', ['diproses', 'selesai'])->default('diproses');
             $table->integer('total_harga')->default(0);
             $table->enum('metode_bayar', ['cash', 'qris'])->nullable();
+            $table->string('bukti_transfer')->nullable();
             $table->integer('jumlah_bayar')->nullable();
             $table->integer('kembalian')->nullable();
             $table->timestamps();

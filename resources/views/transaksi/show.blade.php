@@ -45,7 +45,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="card bg-light-subtle shadow-none border">
+                        <div class="card bg-light-subtle shadow-none border h-100">
                             <div class="card-body">
                                 <h6 class="fw-semibold mb-3">Ikhtisar Pembayaran ({{ \strtoupper($transaksi->metode_bayar) }})</h6>
                                 <div class="d-flex justify-content-between mb-2">
@@ -61,6 +61,21 @@
                                     <span class="fw-bold">Kembalian:</span>
                                     <span class="fw-bold text-success">Rp {{ number_format($transaksi->kembalian, 0, ',', '.') }}</span>
                                 </div>
+
+                                @if ($transaksi->metode_bayar === 'qris')
+                                    <hr class="my-2">
+                                    <div>
+                                        <span class="text-muted d-block mb-2">Bukti Transfer:</span>
+                                        @if ($transaksi->bukti_transfer)
+                                            <a href="{{ $transaksi->bukti_transfer_url }}" target="_blank">
+                                                <img src="{{ $transaksi->bukti_transfer_url }}" alt="Bukti Transfer QRIS" class="img-thumbnail" style="max-height: 220px; cursor: zoom-in;">
+                                            </a>
+                                            <div class="form-text">Klik gambar untuk memperbesar di tab baru.</div>
+                                        @else
+                                            <span class="badge bg-danger">Belum ada bukti transfer</span>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>

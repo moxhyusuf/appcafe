@@ -9,7 +9,7 @@
             </div>
         </div>
         <nav class="sidebar-nav scroll-sidebar" data-simplebar="">
-            <ul id="sidebarnav">
+            <ul id="sidebarnav"> 
                 <li class="sidebar-item">
                     <a class="sidebar-link" href="{{ route('dashboard.index') }}" aria-expanded="false">
                         <span>

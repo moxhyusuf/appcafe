@@ -13,7 +13,7 @@
                     </a>
                 </div>
 
-                <form action="{{ route('transaksi.store') }}" method="POST" id="form-transaksi">
+                <form action="{{ route('transaksi.store') }}" method="POST" id="form-transaksi" enctype="multipart/form-data">
                     @csrf
                     @include('transaksi._form')
 
@@ -34,6 +34,33 @@
     <script>
         $(document).ready(function() {
             let itemIndex = 0;
+            // Toggle input bukti transfer berdasarkan metode bayar
+            function toggleBuktiTransfer() {
+                let metode = $('#metode_bayar').val();
+                if (metode === 'qris') {
+                    $('#wrapper-bukti-transfer').slideDown();
+                    $('#bukti_transfer').prop('required', true);
+                } else {
+                    $('#wrapper-bukti-transfer').slideUp();
+                    $('#bukti_transfer').prop('required', false).val('');
+                    $('#preview-bukti').hide().attr('src', '#');
+                }
+            }
+
+            $('#metode_bayar').on('change', toggleBuktiTransfer);
+            toggleBuktiTransfer(); // jalankan saat load (misal karena old() input)
+
+            // Preview gambar bukti transfer
+            $('#bukti_transfer').on('change', function(e) {
+                let file = e.target.files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    reader.onload = function(event) {
+                        $('#preview-bukti').attr('src', event.target.result).show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
 
             function formatRupiah(angka) {
                 return new Intl.NumberFormat('id-ID').format(angka);
@@ -131,6 +158,11 @@
 
             // Validasi pengisian sebelum form di-submit ke controller
             $('#form-transaksi').on('submit', function(e) {
+                if ($('#metode_bayar').val() === 'qris' && $('#bukti_transfer')[0].files.length === 0) {
+                    e.preventDefault();
+                    Swal.fire('Bukti Transfer Wajib', 'Silakan upload bukti transfer untuk pembayaran QRIS.', 'warning');
+                    return false;
+                }
                 if ($('#item-list tr').length === 0) {
                     e.preventDefault();
                     Swal.fire('Gagal menyimpan', 'Belum ada item pesanan yang ditambahkan!', 'error');

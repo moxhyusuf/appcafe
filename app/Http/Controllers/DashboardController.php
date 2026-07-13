@@ -12,7 +12,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // 1. Metrik Utama Kartu Atas
         $pendapatanHariIni = Transaksi::where('status', 'selesai')
             ->whereDate('created_at', Carbon::today())
             ->sum('total_harga');
@@ -24,7 +23,6 @@ class DashboardController extends Controller
         $pesananDiproses = Transaksi::where('status', 'diproses')->count();
         $totalMenu = Menu::count();
 
-        // 2. Data Grafik Kategori Terlaris (Makanan vs Minuman)
         $qtyMakanan = TransaksiItem::whereHas('menu', function ($q) {
             $q->where('kategori', 'makanan');
         })->sum('qty');
@@ -33,18 +31,16 @@ class DashboardController extends Controller
             $q->where('kategori', 'minuman');
         })->sum('qty');
 
-        // 3. Tabel Transaksi Terbaru (Limit 5 item)
         $transaksiTerbaru = Transaksi::with('user')
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get();
 
-        // 4. Data Line Chart Penjualan (7 Hari Terakhir)
         $grafikHari = [];
         $grafikOmset = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
-            $grafikHari[] = $date->isoFormat('dddd'); // Format nama hari lokal (Senin, Selasa, dll)
+            $grafikHari[] = $date->isoFormat('dddd');
 
             $omset = Transaksi::where('status', 'selesai')
                 ->whereDate('created_at', $date)

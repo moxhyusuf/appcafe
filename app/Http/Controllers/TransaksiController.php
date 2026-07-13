@@ -4,40 +4,40 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use App\Models\Transaksi;
-use App\Models\TransaksiItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Pdf; // Facade dompdf yang sudah benar
+use Illuminate\Support\Facades\Storage;
+use Pdf;
 
 class TransaksiController extends Controller
 {
     public function index()
     {
-        // Memuat relasi kasir (user) agar efisien
         $transaksis = Transaksi::with('user')->latest()->get();
         return view('transaksi.index', compact('transaksis'));
     }
 
     public function create()
     {
-        // Ambil semua menu untuk dipilih di view transaksi_item
         $menus = Menu::all();
-        // Generate kode unik otomatis
         $kodeTransaksi = 'TRX-' . date('Ymd') . '-' . strtoupper(Str::random(4));
 
         return view('transaksi.create', compact('menus', 'kodeTransaksi'));
     }
 
+
     public function store(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|exists:menu,id',
             'items.*.qty' => 'required|integer|min:1',
             'metode_bayar' => 'required|in:cash,qris',
             'jumlah_bayar' => 'required|integer|min:0',
+            'bukti_transfer' => 'required_if:metode_bayar,qris|nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         try {
@@ -45,7 +45,6 @@ class TransaksiController extends Controller
                 $total_harga = 0;
                 $itemsData = [];
 
-                // Hitung total dan subtotal di backend demi keamanan data harga
                 foreach ($request->items as $item) {
                     $menu = Menu::findOrFail($item['menu_id']);
                     $subtotal = $menu->harga * $item['qty'];
@@ -61,7 +60,12 @@ class TransaksiController extends Controller
                 $jumlah_bayar = $request->jumlah_bayar;
                 $kembalian = $jumlah_bayar - $total_harga;
 
-                // 1. Simpan ke tabel induk (transaksi)
+                // Upload bukti transfer jika metode QRIS
+                $buktiPath = null;
+                if ($request->metode_bayar === 'qris' && $request->hasFile('bukti_transfer')) {
+                    $buktiPath = $request->file('bukti_transfer')->store('bukti-transfer', 'public');
+                }
+
                 $transaksi = Transaksi::create([
                     'user_id' => Auth::id(),
                     'kode' => 'TRX-' . date('Ymd') . '-' . strtoupper(Str::random(4)),
@@ -70,9 +74,9 @@ class TransaksiController extends Controller
                     'metode_bayar' => $request->metode_bayar,
                     'jumlah_bayar' => $jumlah_bayar,
                     'kembalian' => $kembalian > 0 ? $kembalian : 0,
+                    'bukti_transfer' => $buktiPath,
                 ]);
 
-                // 2. Simpan detail item ke tabel anak (transaksi_item)
                 foreach ($itemsData as $data) {
                     $transaksi->items()->create($data);
                 }
@@ -86,7 +90,6 @@ class TransaksiController extends Controller
 
     public function show(Transaksi $transaksi)
     {
-        // Load item berserta data menu terkait
         $transaksi->load(['user', 'items.menu']);
         return view('transaksi.show', compact('transaksi'));
     }
@@ -99,7 +102,6 @@ class TransaksiController extends Controller
 
     public function update(Request $request, Transaksi $transaksi)
     {
-        // Validasi hak akses role Chef atau Admin untuk mengganti status
         if (!in_array(Auth::user()->role, ['chef', 'admin'])) {
             return redirect()->route('transaksi.index')->with('error', 'Anda tidak memiliki akses untuk mengubah status transaksi.');
         }
@@ -118,8 +120,8 @@ class TransaksiController extends Controller
     public function destroy(Transaksi $transaksi)
     {
         DB::transaction(function () use ($transaksi) {
-            $transaksi->items()->delete(); // Soft delete item detailnya dahulu
-            $transaksi->delete(); // Soft delete data induk
+            $transaksi->items()->delete();
+            $transaksi->delete();
         });
 
         return response()->json([
@@ -130,19 +132,15 @@ class TransaksiController extends Controller
 
     public function cetak(Transaksi $transaksi)
     {
-        // Load relasi kasir dan item pesanan beserta nama menunya
         $transaksi->load(['user', 'items.menu']);
 
-        // Menghitung tinggi kertas dinamis (80mm width = 226.77 points)
         $itemCount = $transaksi->items->count();
         $paperWidth = 226.77;
         $paperHeight = 280 + ($itemCount * 35);
 
-        // Generate PDF menggunakan view khusus struk
         $pdf = Pdf::loadView('transaksi.cetak', compact('transaksi'))
             ->setPaper([0, 0, $paperWidth, $paperHeight], 'portrait');
 
-        // Alihkan langsung untuk stream/buka di browser
         return $pdf->stream('Struk-' . $transaksi->kode . '.pdf');
     }
 }

@@ -15,6 +15,11 @@ class Transaksi extends Model
     use SoftDeletes;
     protected $table = 'transaksi';
 
+    public function getBuktiTransferUrlAttribute()
+    {
+        return $this->bukti_transfer ? asset('storage/' . $this->bukti_transfer) : null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

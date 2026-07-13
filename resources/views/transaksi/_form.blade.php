@@ -48,6 +48,19 @@
         </div>
     </div>
 
+    <div class="row" id="wrapper-bukti-transfer" style="display: none;">
+        <div class="col-md-6 mb-3">
+            <label for="bukti_transfer" class="form-label fw-semibold">Bukti Transfer QRIS</label>
+            <input type="file" name="bukti_transfer" id="bukti_transfer" class="form-control @error('bukti_transfer') is-invalid @enderror" accept="image/png, image/jpeg, image/jpg">
+            <div class="form-text">Format JPG/PNG, maksimal 2MB.</div>
+            @error('bukti_transfer')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+
+            <img id="preview-bukti" src="#" alt="Preview Bukti Transfer" class="img-thumbnail mt-2" style="max-height: 200px; display: none;">
+        </div>
+    </div>
+
     <div class="card border border-light-subtle my-4">
         <div class="card-header bg-light">
             <h6 class="mb-0 fw-semibold">Pilih Menu / Item Pesanan</h6>
