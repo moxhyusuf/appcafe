@@ -12,6 +12,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('user');
             $table->string('kode')->unique();
+            $table->string('no_meja');
+            $table->string('nama_pemesan')->nullable();
             $table->enum('status', ['diproses', 'selesai'])->default('diproses');
             $table->integer('total_harga')->default(0);
             $table->enum('metode_bayar', ['cash', 'qris'])->nullable();

@@ -12,9 +12,11 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5 class="card-title fw-semibold mb-0">Kelola Menu</h5>
-                    <a href="{{ route('menu.create') }}" class="btn btn-primary">
-                        <i class="ti ti-plus"></i> Tambah Menu
-                    </a>
+                    @if (in_array(auth()->user()->role, ['admin']))
+                        <a href="{{ route('menu.create') }}" class="btn btn-primary">
+                            <i class="ti ti-plus"></i> Tambah Menu
+                        </a>
+                    @endif
                 </div>
 
                 <div class="table-responsive">
@@ -26,7 +28,9 @@
                                 <th>Nama</th>
                                 <th>Kategori</th>
                                 <th>Harga</th>
-                                <th>Aksi</th>
+                                @if (in_array(auth()->user()->role, ['admin']))
+                                    <th>Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -48,19 +52,21 @@
                                         <span class="badge {{ $badge }} text-capitalize">{{ $menu->kategori }}</span>
                                     </td>
                                     <td>Rp {{ number_format($menu->harga, 0, ',', '.') }}</td>
-                                    <td>
-                                        <div class="d-flex gap-2">
-                                            <a href="{{ route('menu.show', $menu->id) }}" class="btn btn-sm btn-info text-white" title="Detail">
-                                                <i class="ti ti-eye"></i>
-                                            </a>
-                                            <a href="{{ route('menu.edit', $menu->id) }}" class="btn btn-sm btn-warning text-white" title="Edit">
-                                                <i class="ti ti-edit"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="{{ $menu->id }}" title="Hapus">
-                                                <i class="ti ti-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                                    @if (in_array(auth()->user()->role, ['admin']))
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <a href="{{ route('menu.show', $menu->id) }}" class="btn btn-sm btn-info text-white" title="Detail">
+                                                    <i class="ti ti-eye"></i>
+                                                </a>
+                                                <a href="{{ route('menu.edit', $menu->id) }}" class="btn btn-sm btn-warning text-white" title="Edit">
+                                                    <i class="ti ti-edit"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="{{ $menu->id }}" title="Hapus">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

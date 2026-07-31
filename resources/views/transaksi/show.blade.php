@@ -30,6 +30,14 @@
                                 <td>: {{ $transaksi->user->nama ?? '-' }}</td>
                             </tr>
                             <tr>
+                                <th>No Meja</th>
+                                <td>: {{ $transaksi->no_meja }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nama Pemesan</th>
+                                <td>: {{ $transaksi->nama_pemesan ?? '-' }}</td>
+                            </tr>
+                            <tr>
                                 <th>Waktu Order</th>
                                 <td>: {{ $transaksi->created_at->format('d M Y H:i') }} WIB</td>
                             </tr>

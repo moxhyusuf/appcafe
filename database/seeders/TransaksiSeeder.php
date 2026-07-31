@@ -21,6 +21,8 @@ class TransaksiSeeder extends Seeder
             Transaksi::create([
                 'user_id' => $faker->randomElement($kasirIds),
                 'kode' => 'TRX-' . strtoupper($faker->unique()->bothify('??###')),
+                'no_meja' => (string) $faker->numberBetween(1, 20),
+                'nama_pemesan' => $faker->boolean(70) ? $faker->firstName() : null,
                 'status' => $faker->randomElement(['diproses', 'selesai']),
                 'total_harga' => 0,
                 'metode_bayar' => $faker->randomElement(['cash', 'qris']),

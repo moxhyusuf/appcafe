@@ -30,8 +30,9 @@ class TransaksiController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request->all());
         $request->validate([
+            'no_meja' => 'required|string|max:255',
+            'nama_pemesan' => 'nullable|string|max:255',
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|exists:menu,id',
             'items.*.qty' => 'required|integer|min:1',
@@ -69,6 +70,8 @@ class TransaksiController extends Controller
                 $transaksi = Transaksi::create([
                     'user_id' => Auth::id(),
                     'kode' => 'TRX-' . date('Ymd') . '-' . strtoupper(Str::random(4)),
+                    'no_meja' => $request->no_meja,
+                    'nama_pemesan' => $request->nama_pemesan,
                     'status' => 'diproses',
                     'total_harga' => $total_harga,
                     'metode_bayar' => $request->metode_bayar,
@@ -97,24 +100,103 @@ class TransaksiController extends Controller
     public function edit(Transaksi $transaksi)
     {
         $transaksi->load(['user', 'items.menu']);
-        return view('transaksi.edit', compact('transaksi'));
+        $menus = Menu::all();
+        return view('transaksi.edit', compact('transaksi', 'menus'));
     }
 
     public function update(Request $request, Transaksi $transaksi)
     {
-        if (!in_array(Auth::user()->role, ['chef', 'admin'])) {
-            return redirect()->route('transaksi.index')->with('error', 'Anda tidak memiliki akses untuk mengubah status transaksi.');
+        $user = Auth::user();
+
+        if ($user->role === 'kasir') {
+            if ($transaksi->status !== 'diproses') {
+                return redirect()->route('transaksi.index')->with('error', 'Transaksi yang sudah selesai tidak dapat diubah lagi.');
+            }
+
+            $request->validate([
+                'no_meja' => 'required|string|max:255',
+                'nama_pemesan' => 'nullable|string|max:255',
+                'items' => 'required|array|min:1',
+                'items.*.menu_id' => 'required|exists:menu,id',
+                'items.*.qty' => 'required|integer|min:1',
+                'metode_bayar' => 'required|in:cash,qris',
+                'jumlah_bayar' => 'required|integer|min:0',
+                'bukti_transfer' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            ]);
+
+            if ($request->metode_bayar === 'qris' && !$transaksi->bukti_transfer && !$request->hasFile('bukti_transfer')) {
+                return redirect()->back()->withInput()->withErrors([
+                    'bukti_transfer' => 'Bukti transfer wajib diupload untuk pembayaran QRIS.',
+                ]);
+            }
+
+            try {
+                DB::transaction(function () use ($request, $transaksi) {
+                    $total_harga = 0;
+                    $itemsData = [];
+
+                    foreach ($request->items as $item) {
+                        $menu = Menu::findOrFail($item['menu_id']);
+                        $subtotal = $menu->harga * $item['qty'];
+                        $total_harga += $subtotal;
+
+                        $itemsData[] = [
+                            'menu_id' => $menu->id,
+                            'qty' => $item['qty'],
+                            'subtotal' => $subtotal,
+                        ];
+                    }
+
+                    $jumlah_bayar = $request->jumlah_bayar;
+                    $kembalian = $jumlah_bayar - $total_harga;
+
+                    $buktiPath = $transaksi->bukti_transfer;
+
+                    if ($request->metode_bayar === 'qris' && $request->hasFile('bukti_transfer')) {
+                        if ($buktiPath) {
+                            Storage::disk('public')->delete($buktiPath);
+                        }
+                        $buktiPath = $request->file('bukti_transfer')->store('bukti-transfer', 'public');
+                    } elseif ($request->metode_bayar === 'cash' && $buktiPath) {
+                        Storage::disk('public')->delete($buktiPath);
+                        $buktiPath = null;
+                    }
+
+                    $transaksi->update([
+                        'no_meja' => $request->no_meja,
+                        'nama_pemesan' => $request->nama_pemesan,
+                        'total_harga' => $total_harga,
+                        'metode_bayar' => $request->metode_bayar,
+                        'jumlah_bayar' => $jumlah_bayar,
+                        'kembalian' => $kembalian > 0 ? $kembalian : 0,
+                        'bukti_transfer' => $buktiPath,
+                    ]);
+
+                    $transaksi->items()->delete();
+                    foreach ($itemsData as $data) {
+                        $transaksi->items()->create($data);
+                    }
+                });
+
+                return redirect()->route('transaksi.index')->with('success', 'Transaksi berhasil diperbarui!');
+            } catch (\Exception $e) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan sistem: ' . $e->getMessage()]);
+            }
         }
 
-        $request->validate([
-            'status' => 'required|in:diproses,selesai',
-        ]);
+        if (in_array($user->role, ['chef', 'admin'])) {
+            $request->validate([
+                'status' => 'required|in:diproses,selesai',
+            ]);
 
-        $transaksi->update([
-            'status' => $request->status
-        ]);
+            $transaksi->update([
+                'status' => $request->status,
+            ]);
 
-        return redirect()->route('transaksi.index')->with('success', 'Status transaksi berhasil diperbarui oleh ' . Auth::user()->nama);
+            return redirect()->route('transaksi.index')->with('success', 'Status transaksi berhasil diperbarui oleh ' . $user->nama);
+        }
+
+        return redirect()->route('transaksi.index')->with('error', 'Anda tidak memiliki akses untuk mengubah transaksi ini.');
     }
 
     public function destroy(Transaksi $transaksi)

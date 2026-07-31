@@ -32,6 +32,7 @@
                             <tr>
                                 <th style="width: 50px;">#</th>
                                 <th>Kode</th>
+                                <th>No Meja</th>
                                 <th>Kasir</th>
                                 <th>Total Tagihan</th>
                                 <th>Status</th>
@@ -45,6 +46,7 @@
                                 <tr>
                                     <td>{{ $i + 1 }}</td>
                                     <td><span class="fw-bold text-dark">{{ $trx->kode }}</span></td>
+                                    <td>{{ $trx->no_meja }}</td>
                                     <td>{{ $trx->user->nama ?? '-' }}</td>
                                     <td>Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
                                     <td>
@@ -60,13 +62,13 @@
                                                 <i class="ti ti-eye"></i>
                                             </a>
 
-                                            @if (in_array(auth()->user()->role, ['chef', 'admin']))
+                                            @if (in_array(auth()->user()->role, ['chef', 'kasir']) && $trx->status == 'diproses')
                                                 <a href="{{ route('transaksi.edit', $trx->id) }}" class="btn btn-sm btn-warning text-white" title="Update Status">
                                                     <i class="ti ti-edit"></i>
                                                 </a>
                                             @endif
 
-                                            @if (auth()->user()->role == 'admin' || auth()->user()->role == 'kasir')
+                                            @if (in_array(auth()->user()->role, ['admin']))
                                                 <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="{{ $trx->id }}" title="Hapus">
                                                     <i class="ti ti-trash"></i>
                                                 </button>

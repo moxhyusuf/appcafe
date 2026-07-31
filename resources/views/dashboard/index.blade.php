@@ -119,6 +119,181 @@
             </div>
         </div>
 
+        {{-- ================= LAPORAN HARIAN ================= --}}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h5 class="card-title fw-semibold mb-0">Laporan Harian</h5>
+
+                            <form method="GET" action="{{ route('dashboard.index') }}" class="d-flex align-items-center gap-2">
+                                <input type="date" name="tanggal" value="{{ $tglHarian->toDateString() }}" class="form-control form-control-sm" style="width: 160px;">
+                                <button type="submit" class="btn btn-sm btn-secondary">
+                                    <i class="ti ti-filter"></i> Tampilkan
+                                </button>
+                                <button type="submit" formaction="{{ route('dashboard.laporan.cetak', 'harian') }}" formtarget="_blank" class="btn btn-sm btn-danger">
+                                    <i class="ti ti-printer"></i> Cetak PDF
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Total Pendapatan</span>
+                                    <span class="fw-semibold fs-4">Rp {{ number_format($totalPendapatanHarian, 0, ',', '.') }}</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Jumlah Transaksi</span>
+                                    <span class="fw-semibold fs-4">{{ $jumlahTransaksiHarian }} Trx</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Item Terjual</span>
+                                    <span class="fw-semibold fs-4">{{ $itemTerjualHarian }} pcs</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Kode Trx</th>
+                                        <th>Kasir</th>
+                                        <th>Waktu</th>
+                                        <th>Metode</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($transaksiLaporanHarian as $trx)
+                                        <tr>
+                                            <td>{{ $trx->kode }}</td>
+                                            <td>{{ $trx->user->nama ?? '-' }}</td>
+                                            <td>{{ $trx->created_at->format('H:i') }}</td>
+                                            <td class="text-uppercase">{{ $trx->metode_bayar }}</td>
+                                            <td class="text-end">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted py-3">Tidak ada transaksi selesai pada tanggal ini.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= LAPORAN BULANAN ================= --}}
+        <div class="row mb-4">
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h5 class="card-title fw-semibold mb-0">Laporan Bulanan</h5>
+
+                            <form method="GET" action="{{ route('dashboard.index') }}" class="d-flex align-items-center gap-2">
+                                <select name="bulan" class="form-select form-select-sm" style="width: 130px;">
+                                    @foreach ($daftarBulan as $angka => $nama)
+                                        <option value="{{ $angka }}" {{ $bulan == $angka ? 'selected' : '' }}>{{ $nama }}</option>
+                                    @endforeach
+                                </select>
+                                <input type="number" name="tahun" value="{{ $tahun }}" class="form-control form-control-sm" style="width: 90px;" min="2000" max="2100">
+                                <button type="submit" class="btn btn-sm btn-secondary">
+                                    <i class="ti ti-filter"></i> Tampilkan
+                                </button>
+                                <button type="submit" formaction="{{ route('dashboard.laporan.cetak', 'bulanan') }}" formtarget="_blank" class="btn btn-sm btn-danger">
+                                    <i class="ti ti-printer"></i> Cetak PDF
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Total Pendapatan</span>
+                                    <span class="fw-semibold fs-4">Rp {{ number_format($totalPendapatanBulanan, 0, ',', '.') }}</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Jumlah Transaksi</span>
+                                    <span class="fw-semibold fs-4">{{ $jumlahTransaksiBulanan }} Trx</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="border rounded p-3 h-100">
+                                    <span class="d-block text-muted text-uppercase fs-2">Rata-rata/Hari</span>
+                                    <span class="fw-semibold fs-4">Rp {{ number_format($rataRataHarianBulanan, 0, ',', '.') }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                            <table class="table table-sm table-bordered align-middle mb-0">
+                                <thead class="table-light" style="position: sticky; top: 0;">
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th class="text-center">Jumlah Trx</th>
+                                        <th class="text-end">Total Pendapatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($rekapHarianBulanan as $rekap)
+                                        <tr class="{{ $rekap['jumlah_transaksi'] == 0 ? 'text-muted' : '' }}">
+                                            <td>{{ $rekap['tanggal'] }}</td>
+                                            <td class="text-center">{{ $rekap['jumlah_transaksi'] }}</td>
+                                            <td class="text-end">Rp {{ number_format($rekap['total'], 0, ',', '.') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-semibold mb-3">Menu Terlaris Bulan Ini</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Menu</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Omset</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($menuTerlarisBulanan as $mt)
+                                        <tr>
+                                            <td>{{ $mt->menu->nama ?? '-' }}</td>
+                                            <td class="text-center">{{ $mt->total_qty }}</td>
+                                            <td class="text-end">Rp {{ number_format($mt->total_omset, 0, ',', '.') }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">Belum ada penjualan bulan ini.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-12">
                 <div class="card">

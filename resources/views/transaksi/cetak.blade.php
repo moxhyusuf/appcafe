@@ -106,6 +106,16 @@
             <td>: {{ $transaksi->kode }}</td>
         </tr>
         <tr>
+            <td>No Meja</td>
+            <td>: {{ $transaksi->no_meja }}</td>
+        </tr>
+        @if ($transaksi->nama_pemesan)
+            <tr>
+                <td>Pemesan</td>
+                <td>: {{ $transaksi->nama_pemesan }}</td>
+            </tr>
+        @endif
+        <tr>
             <td>Metode</td>
             <td>: {{ $transaksi->metode_bayar }}</td>
         </tr>

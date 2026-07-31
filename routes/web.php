@@ -16,6 +16,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::resource('dashboard', DashboardController::class);
+    Route::get('/dashboard/laporan/{tipe}/cetak', [DashboardController::class, 'cetakLaporan'])->name('dashboard.laporan.cetak');
     Route::resource('user', UserController::class);
     Route::resource('menu', MenuController::class);
     Route::resource('transaksi', TransaksiController::class);
