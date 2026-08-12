@@ -84,10 +84,10 @@
 
     <!-- Header Cafe (Sesuai format Gambar) -->
     <div class="text-center">
-        <div class="logo">CAFE</div>
+        <div class="logo">STORY CAFE</div>
         <div class="address">
-            Jl. Kemang Selatan I No.20<br>
-            xxxx, 021-33335800
+            Jl. Pahlawan 1, Dukbulu, Leces, Kec. Leces,<br>
+            Kabupaten Probolinggo, Jawa Timur 67273
         </div>
     </div>
 
@@ -170,7 +170,7 @@
 
     <!-- Footer Struk -->
     <div class="text-center" style="font-size: 8px; margin-top: 8px;">
-        ** Supported by cafe.id **
+        ** Supported by story cafe **
     </div>
 
 </body>

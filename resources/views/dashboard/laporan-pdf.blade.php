@@ -113,7 +113,9 @@
 <body>
 
     <div class="header">
-        <div class="logo">CAFE</div>
+        <div class="logo">STORY CAFE</div>
+	<div class="sub">Jl. Pahlawan 1, Dukbulu, Leces, Kec. Leces</div>
+	<div class="sub">Kabupaten Probolinggo, Jawa Timur 67273</div>
         <div class="sub">{{ $judul }}</div>
         <div class="periode">Periode: {{ $subjudul }}</div>
     </div>
